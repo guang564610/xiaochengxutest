@@ -172,6 +172,12 @@
   border-radius: 999rpx;
 }
 
+.copy-btn-lg {
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 16rpx 44rpx;
+}
+
 .result-text {
   margin-top: 16rpx;
   font-size: 28rpx;

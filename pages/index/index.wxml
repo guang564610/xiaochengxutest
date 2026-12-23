@@ -57,7 +57,7 @@
     <view class="card result-card" wx:if="{{textResult || textLoading}}">
       <view class="result-head">
         <view class="field-title">生成结果</view>
-        <view class="copy-btn" bindtap="copyResult" wx:if="{{textResult}}">复制</view>
+        <view class="copy-btn copy-btn-lg" bindtap="copyResult" wx:if="{{textResult}}">复制</view>
       </view>
       <view class="result-text">{{textResult}}<text wx:if="{{textLoading}}" class="cursor">▍</text></view>
     </view>
