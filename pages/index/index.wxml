@@ -1,0 +1,152 @@
+<view class="page">
+  <view class="header">
+    <view class="header-title">AI 创作助手</view>
+    <view class="header-sub">基于微信云开发 · 小程序成长计划 AI 资源包</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{mode === 'text' ? 'tab-active' : ''}}" data-mode="text" bindtap="switchMode">文本生成</view>
+    <view class="tab {{mode === 'image' ? 'tab-active' : ''}}" data-mode="image" bindtap="switchMode">图片生成</view>
+  </view>
+
+  <!-- 文本生成 -->
+  <view wx:if="{{mode === 'text'}}" class="panel">
+    <view class="card">
+      <view class="field-title">选择模型</view>
+      <picker mode="selector" range="{{textModels}}" range-key="label" value="{{modelIndex}}" bindchange="onModelChange">
+        <view class="picker">
+          <text>{{textModels[modelIndex].label}}</text>
+          <text class="picker-arrow">▾</text>
+        </view>
+      </picker>
+
+      <view class="field-title">输入内容</view>
+      <textarea
+        class="textarea"
+        placeholder="描述你想生成的内容，例如：写一段介绍云开发的文案"
+        maxlength="1000"
+        value="{{textPrompt}}"
+        bindinput="onTextInput"
+        auto-height
+      />
+
+      <scroll-view scroll-x class="quick-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="quick-list">
+          <view
+            wx:for="{{textQuickPrompts}}"
+            wx:key="label"
+            class="quick-chip"
+            data-type="text"
+            data-prompt="{{item.prompt}}"
+            bindtap="onQuickPrompt"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="actions">
+        <button class="btn btn-ghost" bindtap="clearText">清空</button>
+        <button
+          class="btn btn-primary {{(!textPrompt || textLoading) ? 'btn-disabled' : ''}}"
+          bindtap="generateText"
+          loading="{{textLoading}}"
+          disabled="{{!textPrompt || textLoading}}"
+        >{{textLoading ? '生成中…' : '开始生成'}}</button>
+      </view>
+    </view>
+
+    <view class="card result-card" wx:if="{{textResult || textLoading}}">
+      <view class="result-head">
+        <view class="field-title">生成结果</view>
+        <view class="copy-btn" bindtap="copyResult" wx:if="{{textResult}}">复制</view>
+      </view>
+      <view class="result-text">{{textResult}}<text wx:if="{{textLoading}}" class="cursor">▍</text></view>
+    </view>
+  </view>
+
+  <!-- 图片生成 -->
+  <view wx:if="{{mode === 'image'}}" class="panel">
+    <view class="card">
+      <view class="field-title">画面描述</view>
+      <textarea
+        class="textarea"
+        placeholder="描述你想生成的画面，例如：一只胖胖的橘猫坐在窗台上打盹，水彩风格，温暖色调"
+        maxlength="1000"
+        value="{{imagePrompt}}"
+        bindinput="onImageInput"
+        auto-height
+      />
+
+      <scroll-view scroll-x class="quick-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="quick-list">
+          <view
+            wx:for="{{imageQuickPrompts}}"
+            wx:key="label"
+            class="quick-chip"
+            data-type="image"
+            data-prompt="{{item.prompt}}"
+            bindtap="onQuickPrompt"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="field-title">输出尺寸</view>
+      <view class="chip-group">
+        <view
+          wx:for="{{imageSizes}}"
+          wx:key="value"
+          class="chip {{imageSizeIndex === index ? 'chip-active' : ''}}"
+          data-index="{{index}}"
+          bindtap="onSizeTap"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="field-title">参考图（可选，用于图生图）</view>
+      <view class="ref-row" wx:if="{{refImagePreview}}">
+        <image class="ref-image" src="{{refImagePreview}}" mode="aspectFill" />
+        <view class="ref-actions">
+          <view class="ref-tip">已添加参考图</view>
+          <view class="ref-remove" bindtap="removeRefImage">移除</view>
+        </view>
+      </view>
+      <view class="upload-box" wx:else bindtap="chooseRefImage">+ 选择一张参考图</view>
+
+      <view class="actions">
+        <button
+          class="btn btn-primary btn-block {{(!imagePrompt || imageLoading) ? 'btn-disabled' : ''}}"
+          bindtap="generateImage"
+          loading="{{imageLoading}}"
+          disabled="{{!imagePrompt || imageLoading}}"
+        >{{imageLoading ? '生成中，请稍候…' : '生成图片'}}</button>
+      </view>
+    </view>
+
+    <view class="card result-card" wx:if="{{imageUrl || imageLoading}}">
+      <view class="result-head">
+        <view class="field-title">生成结果</view>
+        <view class="copy-btn" wx:if="{{imageInfo}}">{{imageInfo}}</view>
+      </view>
+      <view wx:if="{{imageLoading}}" class="image-loading">
+        <view class="loading-ring"></view>
+        <view class="loading-text">正在绘制，通常需要几十秒…</view>
+      </view>
+      <image
+        wx:if="{{imageUrl}}"
+        class="result-image"
+        src="{{imageUrl}}"
+        mode="widthFix"
+        bindtap="previewImage"
+        show-menu-by-longpress
+      />
+      <button
+        wx:if="{{imageUrl}}"
+        class="btn btn-primary btn-block save-btn"
+        bindtap="saveImage"
+        loading="{{imageSaving}}"
+        disabled="{{imageSaving}}"
+      >{{imageSaving ? '保存中…' : '下载图片'}}</button>
+      <view class="result-tip" wx:if="{{imageUrl}}">点击图片可预览；图片链接 12 小时内有效，请及时保存</view>
+    </view>
+  </view>
+
+  <view class="footer">AI 资源包仅限小程序基础库 / 云函数 / 云开发控制台调用</view>
+</view>
